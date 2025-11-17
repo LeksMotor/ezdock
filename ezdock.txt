@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <title>EZ Dock – Forhandlerbestilling</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f7f7f7;
+    }
+    h1, h2 {
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      margin-top: 0;
+    }
+    .card {
+      background: #fff;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    label {
+      display: block;
+      margin-top: 8px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="number"] {
+      width: 100%;
+      padding: 6px 8px;
+      margin-top: 3px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 0.95rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px;
+      text-align: left;
+    }
+    th {
+      background: #f0f0f0;
+    }
+    tfoot td {
+      font-weight: bold;
+    }
+    .right {
+      text-align: right;
+    }
+    .submit-row {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button {
+      padding: 10px 22px;
+      font-size: 1rem;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      background: #0078d7;
+      color: #fff;
+    }
+    button:hover {
+      background: #005fa8;
+    }
+    .info {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: #666;
+    }
+    .small {
+      font-size: 0.8rem;
+      color: #777;
+    }
+    @media (max-width: 700px) {
+      th, td {
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>EZ Dock – forhandlerbestilling</h1>
+
+  <form id="orderForm">
+    <!-- FORHANDLERINFO -->
+    <div class="card">
+      <h2>Forhandlerinformasjon</h2>
+
+      <label>Forhandlernavn:
+        <input type="text" name="forhandlernavn" id="forhandlernavn" required>
+      </label>
+
+      <label>Adresse:
+        <input type="text" name="adresse" id="adresse">
+      </label>
+
+      <label>Postnr / sted:
+        <input type="text" name="poststed" id="poststed">
+      </label>
+
+      <label>Org.nr:
+        <input type="text" name="orgnr" id="orgnr">
+      </label>
+
+      <label>Kontaktperson:
+        <input type="text" name="kontaktperson" id="kontaktperson">
+      </label>
+
+      <label>E-post til kunde (kopi av bestilling sendes hit):
+        <input type="email" name="kunde_epost" id="kunde_epost" required>
+      </label>
+
+      <label>Telefon:
+        <input type="tel" name="telefon" id="telefon">
+      </label>
+    </div>
+
+    <!-- BESTILLING -->
+    <div class="card">
+      <h2>Bestilling</h2>
+      <p class="info">
+        Fyll inn delenummer og antall. Enhetspris eks. mva fylles inn fra deres prisliste og bør ikke endres av kunde.
+        Summene regnes ut automatisk. Ekstra 8 % rabatt gis på ordre over 100 000 eks. mva. MVA beregnes med 25 %.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 13%;">Delenummer</th>
+            <th>Beskrivelse</th>
+            <th style="width: 8%;">Antall</th>
+            <th style="width: 14%;">Enhetspris eks. mva (låst)</th>
+            <th style="width: 15%;">Linjebeløp eks. mva</th>
+          </tr>
+        </thead>
+        <tbody id="orderLines">
+          <!-- 20 linjer -->
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" class="right">Total ordre eks. mva:</td>
+            <td class="right">
+              <span id="total_eks">0,00</span>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="4" class="right">Ekstra 8 % rabatt hvis &gt; 100 000:</td>
+            <td class="right">
+              <span id="rabatt_8">0,00</span>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="4" class="right">Total etter rabatt (eks. mva):</td>
+            <td class="right">
+              <span id="total_etter_rabatt">0,00</span>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="4" class="right">MVA 25 %:</td>
+            <td class="right">
+              <span id="mva_25">0,00</span>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="4" class="right">Total inkl. mva:</td>
+            <td class="right">
+              <span id="total_inkl_mva">0,00</span>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <p class="small">
+        Enhetspris-feltet er ment å fylles inn av dere (forhandlerpris eks. mva). Når siden først er publisert, bør kunden
+        kun fylle ut <strong>delenummer</strong> og <strong>antall</strong>.
+      </p>
+    </div>
+
+    <!-- SEND -->
+    <div class="card">
+      <div class="submit-row">
+        <button type="submit">Send bestilling</button>
+        <span class="small">
+          Når du klikker «Send bestilling» åpnes e-postklienten med en ferdig utfylt bestilling
+          sendt til <strong>kim@leksmotor.no</strong> og kopi til kunden.
+        </span>
+      </div>
+    </div>
+  </form>
+
+  <script>
+    const NUM_LINES = 20;
+
+    // Bygg tabellrader dynamisk
+    const tbody = document.getElementById('orderLines');
+    for (let i = 1; i <= NUM_LINES; i++) {
+      const tr = document.createElement('tr');
+
+      tr.innerHTML = `
+        <td><input type="text" name="delenr_${i}" id="delenr_${i}"></td>
+        <td><input type="text" name="beskrivelse_${i}" id="beskrivelse_${i}"></td>
+        <td><input type="number" name="antall_${i}" id="antall_${i}" min="0" step="1" data-row="${i}" class="antall"></td>
+        <td>
+          <input type="number" name="enhetspris_${i}" id="enhetspris_${i}" min="0" step="0.01" data-row="${i}"
+            class="enhetspris" readonly>
+        </td>
+        <td class="right">
+          <span id="linje_sum_${i}">0,00</span>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    // Hjelpefunksjon for tallformat
+    function formatNOK(value) {
+      return value.toFixed(2).replace('.', ',');
+    }
+
+    function parseNumber(inputValue) {
+      if (!inputValue) return 0;
+      return parseFloat(String(inputValue).replace(',', '.')) || 0;
+    }
+
+    function recalc() {
+      let total = 0;
+
+      for (let i = 1; i <= NUM_LINES; i++) {
+        const antallEl = document.getElementById('antall_' + i);
+        const prisEl   = document.getElementById('enhetspris_' + i);
+        const linjeSpan = document.getElementById('linje_sum_' + i);
+
+        const antall = parseNumber(antallEl.value);
+        const pris   = parseNumber(prisEl.value);
+
+        const sum = antall * pris;
+        linjeSpan.textContent = formatNOK(sum);
+        total += sum;
+      }
+
+      const rabatt = total > 100000 ? total * 0.08 : 0;
+      const etterRabatt = total - rabatt;
+      const mva = etterRabatt * 0.25;
+      const totalInkl = etterRabatt + mva;
+
+      document.getElementById('total_eks').textContent = formatNOK(total);
+      document.getElementById('rabatt_8').textContent = formatNOK(rabatt);
+      document.getElementById('total_etter_rabatt').textContent = formatNOK(etterRabatt);
+      document.getElementById('mva_25').textContent = formatNOK(mva);
+      document.getElementById('total_inkl_mva').textContent = formatNOK(totalInkl);
+    }
+
+    document.addEventListener('input', (e) => {
+      if (e.target.classList.contains('antall') || e.target.classList.contains('enhetspris')) {
+        recalc();
+      }
+    });
+
+    // Håndter submit – bygger e-post (mailto:)
+    document.getElementById('orderForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      recalc(); // sikre siste tall
+
+      const forhandlernavn = document.getElementById('forhandlernavn').value.trim();
+      const adresse = document.getElementById('adresse').value.trim();
+      const poststed = document.getElementById('poststed').value.trim();
+      const orgnr = document.getElementById('orgnr').value.trim();
+      const kontaktperson = document.getElementById('kontaktperson').value.trim();
+      const kunde_epost = document.getElementById('kunde_epost').value.trim();
+      const telefon = document.getElementById('telefon').value.trim();
+
+      if (!forhandlernavn || !kunde_epost) {
+        alert("Fyll inn minst forhandlernavn og kunde-epost før du sender.");
+        return;
+      }
+
+      // Hent totalsummer fra DOM (som tekst)
+      const totalEks = document.getElementById('total_eks').textContent;
+      const rabatt8 = document.getElementById('rabatt_8').textContent;
+      const totalEtter = document.getElementById('total_etter_rabatt').textContent;
+      const mva25 = document.getElementById('mva_25').textContent;
+      const totalInkl = document.getElementById('total_inkl_mva').textContent;
+
+      // Bygg ordrelinjer
+      let linjerTekst = "";
+      for (let i = 1; i <= NUM_LINES; i++) {
+        const delenr = document.getElementById('delenr_' + i).value.trim();
+        const beskrivelse = document.getElementById('beskrivelse_' + i).value.trim();
+        const antall = document.getElementById('antall_' + i).value.trim();
+        const pris = document.getElementById('enhetspris_' + i).value.trim();
+        const linjeSum = document.getElementById('linje_sum_' + i).textContent.trim();
+
+        if (!delenr && !beskrivelse && !antall && !pris) {
+          continue; // hopp over helt tomme linjer
+        }
+
+        linjerTekst += `Linje ${i}:\n`;
+        linjerTekst += `  Delenummer: ${delenr}\n`;
+        linjerTekst += `  Beskrivelse: ${beskrivelse}\n`;
+        linjerTekst += `  Antall: ${antall}\n`;
+        linjerTekst += `  Enhetspris eks. mva: ${pris}\n`;
+        linjerTekst += `  Linjebeløp eks. mva: ${linjeSum}\n\n`;
+      }
+
+      const subject = `EZ Dock-bestilling fra ${forhandlernavn}`;
+      let body = "";
+      body += "Ny bestilling fra forhandler:\n\n";
+      body += `Forhandlernavn: ${forhandlernavn}\n`;
+      body += `Adresse: ${adresse}\n`;
+      body += `Postnr/sted: ${poststed}\n`;
+      body += `Org.nr: ${orgnr}\n`;
+      body += `Kontaktperson: ${kontaktperson}\n`;
+      body += `Telefon: ${telefon}\n`;
+      body += `Kunde e-post: ${kunde_epost}\n\n`;
+      body += "----- BESTILLING -----\n\n";
+      body += linjerTekst;
+      body += "----- SUMMER -----\n\n";
+      body += `Total ordre eks. mva: ${totalEks} NOK\n`;
+      body += `Ekstra 8 % rabatt hvis > 100 000: ${rabatt8} NOK\n`;
+      body += `Total etter rabatt (eks. mva): ${totalEtter} NOK\n`;
+      body += `MVA 25 %: ${mva25} NOK\n`;
+      body += `Total inkl. mva: ${totalInkl} NOK\n`;
+
+      const to = "kim@leksmotor.no";
+      const cc = kunde_epost;
+
+      const mailtoLink =
+        "mailto:" + encodeURIComponent(to) +
+        "?cc=" + encodeURIComponent(cc) +
+        "&subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(body);
+
+      window.location.href = mailtoLink;
+    });
+
+    // Hjelpekommentar:
+    // Hvis dere ønsker å låse enhetspris helt, kan dere sette prisene inn direkte i HTML (value="1234.56")
+    // eller generere dem via et JavaScript-objekt som mappes på delenummer.
+  </script>
+</body>
+</html>
+
